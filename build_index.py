@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 
 import chromadb
@@ -15,6 +16,7 @@ DOCUMENT_DIR = ROOT / "knowledge_base"
 DATABASE_DIR = ROOT / "vector_db"
 COLLECTION_NAME = "medical_demo"
 EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+LOCAL_FILES_ONLY = os.environ.get("HF_HUB_OFFLINE") == "1"
 
 
 def read_chunks() -> list[dict[str, str]]:
@@ -49,7 +51,10 @@ def main() -> None:
         raise RuntimeError(f"No .txt documents found in {DOCUMENT_DIR}")
 
     print(f"Loading embedding model: {EMBEDDING_MODEL}")
-    model = SentenceTransformer(EMBEDDING_MODEL)
+    model = SentenceTransformer(
+        EMBEDDING_MODEL,
+        local_files_only=LOCAL_FILES_ONLY,
+    )
     embeddings = model.encode(
         [chunk["text"] for chunk in chunks],
         normalize_embeddings=True,

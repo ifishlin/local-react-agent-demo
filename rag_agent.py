@@ -82,7 +82,12 @@ from typing import Any
 import chromadb
 from sentence_transformers import SentenceTransformer
 
-from build_index import COLLECTION_NAME, DATABASE_DIR, EMBEDDING_MODEL
+from build_index import (
+    COLLECTION_NAME,
+    DATABASE_DIR,
+    EMBEDDING_MODEL,
+    LOCAL_FILES_ONLY,
+)
 from react_agent import MODEL, OLLAMA_CHAT_URL, ensure_tunnel
 
 
@@ -129,7 +134,10 @@ class DocumentSearch:
 
         # 這必須與 build_index.py 使用同一個 embedding model，否則文件向量
         # 與 query 向量不在同一個向量空間，距離比較就沒有意義。
-        self.model = SentenceTransformer(EMBEDDING_MODEL)
+        self.model = SentenceTransformer(
+            EMBEDDING_MODEL,
+            local_files_only=LOCAL_FILES_ONLY,
+        )
 
         # PersistentClient 直接讀取磁碟上的 vector_db/，不需另外啟動 DB server。
         client = chromadb.PersistentClient(path=str(DATABASE_DIR))

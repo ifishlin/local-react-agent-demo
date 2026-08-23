@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="generator" content="YuYu Report Standard v1.0">
+  <base href="file:///Volumes/Fish/Jobs_prepare/OWKIN/reports/">
+  <title>LangChain Installation Guide / LangChain 安裝指南</title>
+  <style>@page {
+  size: A4;
+  margin: 18mm 17mm 18mm 17mm;
+}
+
+html {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: #1f2933;
+  font-size: 10.2pt;
+  line-height: 1.48;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  max-width: none;
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  color: #17365d;
+  page-break-after: avoid;
+  break-after: avoid-page;
+}
+
+h1 {
+  font-size: 19pt;
+  border-bottom: 2px solid #2f75b5;
+  padding-bottom: 5px;
+  margin-top: 24px;
+}
+
+h2 {
+  font-size: 14pt;
+  margin-top: 19px;
+}
+
+h3 {
+  font-size: 11.5pt;
+  margin-top: 15px;
+}
+
+p,
+li {
+  orphans: 3;
+  widows: 3;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 11px 0 16px 0;
+  font-size: 8.3pt;
+  page-break-inside: avoid;
+  break-inside: avoid-page;
+}
+
+thead {
+  display: table-header-group;
+}
+
+th {
+  color: white;
+  background: #2f75b5;
+  font-weight: 600;
+}
+
+th,
+td {
+  border: 1px solid #c7d3df;
+  padding: 5px 6px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+tr:nth-child(even) td {
+  background: #eef4f9;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  max-height: 142mm;
+  object-fit: contain;
+  margin: 12px auto 4px auto;
+  page-break-inside: avoid;
+  break-inside: avoid-page;
+}
+
+blockquote {
+  color: #334e68;
+  border-left: 4px solid #2f75b5;
+  background: #eef4f9;
+  margin: 10px 0;
+  padding: 7px 12px;
+}
+
+code {
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  white-space: pre-wrap;
+  page-break-inside: avoid;
+  break-inside: avoid-page;
+}
+</style>
+</head>
+<body>
+<h1>LangChain Installation Guide / LangChain 安裝指南</h1>
+<p><strong>Date / 日期:</strong> 2026-08-23<br>
+<strong>Project / 專案:</strong> local-react-agent-demo<br>
+<strong>Scope / 範圍:</strong> Reproducible installation and execution of the project's LangChain Agentic RAG on macOS. / 在 macOS 可重現地安裝並執行本專案 LangChain Agentic RAG。</p>
+<h2>Questions addressed / 回答問題</h2>
+<ol>
+<li>How is LangChain installed without changing the Conda base environment? / 如何不影響 Conda base 安裝 LangChain？</li>
+<li>Which package provides each RAG component? / 每個 RAG 元件由哪個套件提供？</li>
+<li>How are the index, SSH tunnel, and agent executed and checked? / 如何建立索引、SSH tunnel、執行並檢查 Agent？</li>
+</ol>
+<h2>Executive summary / 摘要</h2>
+<ul>
+<li>Install into the project <code>.venv</code> with <code>requirements-langchain.txt</code>; do not install into the global or Conda base Python. / 使用 <code>requirements-langchain.txt</code> 安裝至專案 <code>.venv</code>，不要安裝到全域或 Conda base。</li>
+<li>The first index build may download the multilingual embedding model. Later runs can use <code>HF_HUB_OFFLINE=1</code>. / 第一次建索引可能下載多語 embedding model，之後可用離線模式。</li>
+<li>LangChain connects to the existing Ollama API through the same local SSH tunnel at <code>127.0.0.1:11435</code>; no LangSmith account or API key is required. / LangChain 沿用本機 11435 SSH tunnel，不需要 LangSmith 帳號或 API key。</li>
+</ul>
+<h2>1. Environment preparation / 環境準備</h2>
+<h3>Source and method / 來源與方法</h3>
+<p>Commands are based on <code>requirements-langchain.txt</code> and the successful project installation on Python 3.12.0, x86_64 macOS. / 指令依據需求檔及本專案在 Python 3.12.0、x86_64 macOS 的成功安裝結果。</p>
+<h3>Results / 操作</h3>
+<p>From the repository root / 在專案根目錄執行：</p>
+<pre><code class="language-bash">cd /Volumes/Fish/Jobs_prepare/OWKIN
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-langchain.txt
+</code></pre>
+<p>Confirm that dependency resolution is healthy / 確認相依套件完整：</p>
+<pre><code class="language-bash">.venv/bin/python -m pip check
+</code></pre>
+<p>Expected output / 預期輸出：</p>
+<pre><code class="language-text">No broken requirements found.
+</code></pre>
+<p><strong>Assessment / 評估:</strong> <code>.venv</code> isolates LangChain and its dependencies from Conda base and unrelated projects. / <code>.venv</code> 將 LangChain 與 Conda base、其他專案隔離。</p>
+<h2>2. Package roles / 套件角色</h2>
+<h3>Source and method / 來源與方法</h3>
+<p>The package names follow the current split integrations documented by LangChain: <a href="https://docs.langchain.com/oss/python/integrations/chat/ollama">ChatOllama</a>, <a href="https://docs.langchain.com/oss/python/integrations/vectorstores/chroma">Chroma</a>, and <a href="https://docs.langchain.com/oss/python/integrations/vectorstores">Hugging Face embeddings</a>. / 套件名稱依 LangChain 官方目前的拆分式整合。</p>
+<h3>Results / 結果</h3>
+<table>
+<thead>
+<tr>
+<th>Package / 套件</th>
+<th>Role / 用途</th>
+<th style="text-align: right;">Verified version / 實測版本</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>langchain</code></td>
+<td><code>create_agent</code> API</td>
+<td style="text-align: right;">1.3.16</td>
+</tr>
+<tr>
+<td><code>langchain-core</code></td>
+<td>Messages, tools, documents / 訊息、工具、文件介面</td>
+<td style="text-align: right;">1.6.0</td>
+</tr>
+<tr>
+<td><code>langchain-ollama</code></td>
+<td><code>ChatOllama</code> client</td>
+<td style="text-align: right;">1.1.0</td>
+</tr>
+<tr>
+<td><code>langchain-huggingface</code></td>
+<td><code>HuggingFaceEmbeddings</code></td>
+<td style="text-align: right;">1.2.2</td>
+</tr>
+<tr>
+<td><code>langchain-chroma</code></td>
+<td>LangChain Chroma vector store</td>
+<td style="text-align: right;">1.1.0</td>
+</tr>
+<tr>
+<td><code>langchain-text-splitters</code></td>
+<td><code>RecursiveCharacterTextSplitter</code></td>
+<td style="text-align: right;">1.1.2</td>
+</tr>
+<tr>
+<td><code>langgraph</code></td>
+<td>Runtime used by <code>create_agent</code> / Agent 執行引擎</td>
+<td style="text-align: right;">1.2.11</td>
+</tr>
+</tbody>
+</table>
+<p><code>requirements-langchain.txt</code> references <code>requirements-rag.txt</code>, so Chroma, SentenceTransformers, NumPy, PyTorch, and Transformers are installed in the same environment. / LangChain 需求檔會引用原本 RAG 需求檔，因此底層套件安裝於同一環境。</p>
+<p><strong>Assessment / 評估:</strong> Using provider-specific integration packages avoids deprecated monolithic imports and keeps ownership clear. / 使用供應商專屬整合套件可避免淘汰中的大型整合入口，責任也更清楚。</p>
+<h2>3. Build the LangChain index / 建立 LangChain 索引</h2>
+<h3>Source and method / 來源與方法</h3>
+<p><code>langchain_build_index.py</code> reads <code>knowledge_base/*.txt</code>, creates LangChain <code>Document</code> objects, splits them with <code>RecursiveCharacterTextSplitter</code>, embeds them, and writes <code>langchain_vector_db/</code>. / 索引程式讀取文字檔、建立 <code>Document</code>、切段、embedding，最後寫入獨立資料庫。</p>
+<h3>Results / 操作</h3>
+<p>First run with network access / 第一次且可連網：</p>
+<pre><code class="language-bash">.venv/bin/python langchain_build_index.py
+</code></pre>
+<p>The first run downloads <code>sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2</code> if it is not already cached. / 若本機沒有快取，第一次會下載 embedding model。</p>
+<p>Offline run after the model is cached / 模型已有快取後離線執行：</p>
+<pre><code class="language-bash">HF_HUB_OFFLINE=1 .venv/bin/python langchain_build_index.py
+</code></pre>
+<p>Verified output / 實測輸出：</p>
+<pre><code class="language-text">[index] Loaded and split 3 chunks
+[index] Embedding model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+[index] Stored 3 chunks in .../langchain_vector_db
+</code></pre>
+<p>These lines are printed by <code>langchain_build_index.py:61</code>, <code>:68</code>, and <code>:89</code>. / 三行分別由索引程式第 61、68、89 行印出。</p>
+<p><strong>Assessment / 評估:</strong> The LangChain database is separate from the manual <code>vector_db/</code>, allowing independent rebuilding and comparison. / LangChain 資料庫與手寫版分離，可獨立重建與比較。</p>
+<h2>4. Configure the remote LLM / 設定遠端 LLM</h2>
+<h3>Source and method / 來源與方法</h3>
+<p>The program reuses <code>ensure_tunnel()</code> from <code>react_agent.py</code>. The local URL is <code>http://127.0.0.1:11435</code>; SSH forwards it to Ollama at remote <code>127.0.0.1:11434</code>. / 程式重用 SSH tunnel helper，將本機 11435 轉送至遠端 Ollama 11434。</p>
+<h3>Results / 操作</h3>
+<p>Set the SSH destination without storing it in Git / 設定 SSH 目的地但不要寫入 Git：</p>
+<pre><code class="language-bash">export CUBA_SSH_TARGET=&quot;user@server.example.com&quot;
+</code></pre>
+<p>Run the agent / 執行 Agent：</p>
+<pre><code class="language-bash">.venv/bin/python langchain_rag_agent.py
+</code></pre>
+<p>Run with a custom question / 自訂問題：</p>
+<pre><code class="language-bash">.venv/bin/python langchain_rag_agent.py \
+  &quot;Based on the patient findings and internal studies, which gene should be prioritized?&quot;
+</code></pre>
+<p>No LangSmith key is required. LangSmith tracing is optional and is not enabled by this project. / 不需要 LangSmith key；本專案沒有啟用選用的 tracing。</p>
+<p><strong>Assessment / 評估:</strong> LangChain changes the Python client and orchestration layer, not the existing network topology or Ollama server. / LangChain 改變的是 Python client 與協調層，不改變既有網路與 Ollama server。</p>
+<h2>5. Verification and troubleshooting / 驗證與排錯</h2>
+<h3>Source and method / 來源與方法</h3>
+<p>The project includes a deterministic integration test that exercises LangChain orchestration and the real local retriever without requiring the private LLM server. / 專案提供可預測的整合測試，不需私人 LLM server 也能驗證 LangChain 與真實本機 retriever。</p>
+<h3>Results / 操作</h3>
+<p>Run the local integration test / 執行本機整合測試：</p>
+<pre><code class="language-bash">HF_HUB_OFFLINE=1 .venv/bin/python -m unittest \
+  tests/test_langchain_rag_agent.py -v
+</code></pre>
+<p>Verified result / 實測結果：</p>
+<pre><code class="language-text">Ran 1 test
+OK
+</code></pre>
+<p>Common failures / 常見錯誤：</p>
+<table>
+<thead>
+<tr>
+<th>Error / 錯誤</th>
+<th>Cause / 原因</th>
+<th>Action / 處理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LangChain index missing</code></td>
+<td>Index not built / 尚未建索引</td>
+<td>Run <code>langchain_build_index.py</code></td>
+</tr>
+<tr>
+<td>Hugging Face connection error</td>
+<td>Model absent or network unavailable / 無模型快取或網路</td>
+<td>Connect once without <code>HF_HUB_OFFLINE=1</code></td>
+</tr>
+<tr>
+<td>SSH port 22 timeout</td>
+<td>VPN, route, or server unavailable / VPN、路由或 server 問題</td>
+<td>Restore connectivity, then retry</td>
+</tr>
+<tr>
+<td>Cannot reach Ollama</td>
+<td>Tunnel or remote Ollama unavailable / tunnel 或 Ollama 未啟動</td>
+<td>Verify SSH and remote Ollama</td>
+</tr>
+<tr>
+<td><code>pip check</code> failure</td>
+<td>Incompatible environment / 套件衝突</td>
+<td>Recreate <code>.venv</code>, reinstall requirements</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Assessment / 評估:</strong> A successful local test proves the LangChain loop and retrieval path; only a live run can verify current remote Qwen availability and answer quality. / 本機測試可證明 LangChain loop 與檢索；只有 live run 能驗證當下遠端 Qwen 與回答品質。</p>
+<h2>Overall assessment / 整體評估</h2>
+<p>The recommended installation is reproducible and keeps the manual and LangChain implementations side by side. A new user needs network access only for package and model downloads; afterward, embedding and vector retrieval can run locally, while final Agent answers still require access to the remote Ollama server. / 建議安裝方式可重現，並保留兩版對照。新環境只在下載套件與模型時需要網路；之後 embedding 與檢索可在本機執行，但最終 Agent 回答仍需遠端 Ollama。</p>
+<h2>Limitations / 限制</h2>
+<ul>
+<li>Package versions are bounded by requirement ranges; a future install may resolve newer compatible patch versions. / 需求檔使用版本範圍，未來可能解析到較新的相容版本。</li>
+<li>The documented server address is a placeholder by design; private connection details must remain outside Git. / 文件刻意使用 placeholder，私人連線資訊不得進 Git。</li>
+<li>The report covers macOS execution; other operating systems use different virtual-environment paths. / 本報告以 macOS 為主，其他系統的虛擬環境路徑不同。</li>
+</ul>
+<h2>Files used / 使用檔案</h2>
+<p>Paths are relative to the project root. / 路徑相對於專案根目錄。</p>
+<ul>
+<li><strong>Requirements / 需求:</strong> <code>requirements-langchain.txt</code>, <code>requirements-rag.txt</code></li>
+<li><strong>Index builder / 索引:</strong> <code>langchain_build_index.py</code></li>
+<li><strong>Agent / Agent 程式:</strong> <code>langchain_rag_agent.py</code></li>
+<li><strong>Connectivity helper / 連線 helper:</strong> <code>react_agent.py</code></li>
+<li><strong>Test / 測試:</strong> <code>tests/test_langchain_rag_agent.py</code></li>
+<li><strong>User instructions / 使用說明:</strong> <code>README.md</code></li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,6 @@
+-r requirements-rag.txt
+langchain>=1.0,<2
+langchain-chroma>=1.0,<2
+langchain-huggingface>=1.0,<2
+langchain-ollama>=1.0,<2
+langchain-text-splitters>=1.0,<2

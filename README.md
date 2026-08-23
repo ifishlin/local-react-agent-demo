@@ -14,6 +14,8 @@ orchestrator、工具、embedding model 與向量資料庫則在本機執行。
 - `react_agent.py`：包含 ReAct、tool calling 與兩輪 context management。
 - `build_index.py`：將示範文件轉成 embeddings 並存入 Chroma。
 - `rag_agent.py`：結合遠端 LLM 與本機向量搜尋的 Agentic RAG。
+- `langchain_build_index.py`：使用 LangChain 建立獨立的 Chroma 索引。
+- `langchain_rag_agent.py`：使用 LangChain `create_agent` 的框架版 Agentic RAG。
 - `knowledge_base/`：合成的病人資料與內部研究文件。
 - `Chatbots_Lab_Course_Record.md`：後續 RAG 學習路線參考。
 - `OWKIN_Senior_AI_Scientist_Interview_Prep.md`：職缺準備筆記。
@@ -61,6 +63,9 @@ python3 -m venv .venv
 .venv/bin/python build_index.py
 ```
 
+第一次執行會下載 embedding model。模型已有本機快取且需要離線執行時，可在
+指令前加上 `HF_HUB_OFFLINE=1`。
+
 執行 RAG Agent：
 
 ```bash
@@ -75,6 +80,23 @@ python3 -m venv .venv
 ```
 
 修改 `knowledge_base/` 的文件後，請重新執行 `build_index.py`。
+
+### LangChain 版本
+
+安裝 LangChain 整合套件並建立獨立索引：
+
+```bash
+.venv/bin/python -m pip install -r requirements-langchain.txt
+.venv/bin/python langchain_build_index.py
+```
+
+執行 LangChain Agent：
+
+```bash
+.venv/bin/python langchain_rag_agent.py
+```
+
+兩版程式的逐行比較與安裝細節位於 `reports/`。
 
 > `react_agent.py` 與 `knowledge_base/` 使用合成教學資料，不可用於科學或臨床判斷。
 
@@ -91,6 +113,8 @@ locally.
 - `react_agent.py`: A ReAct agent with tool calling and a two-turn context limit.
 - `build_index.py`: Embed the demo documents and store them in Chroma.
 - `rag_agent.py`: Agentic RAG using a remote LLM and local vector retrieval.
+- `langchain_build_index.py`: Build a separate Chroma index through LangChain.
+- `langchain_rag_agent.py`: Agentic RAG using LangChain `create_agent`.
 - `knowledge_base/`: Synthetic patient and internal study documents.
 - `Chatbots_Lab_Course_Record.md`: Reference roadmap for further RAG study.
 - `OWKIN_Senior_AI_Scientist_Interview_Prep.md`: Interview preparation notes.
@@ -138,6 +162,9 @@ python3 -m venv .venv
 .venv/bin/python build_index.py
 ```
 
+The first run downloads the embedding model. If the model is already cached and
+you need offline execution, prefix the command with `HF_HUB_OFFLINE=1`.
+
 Run the RAG agent:
 
 ```bash
@@ -152,5 +179,22 @@ You can also provide a question:
 ```
 
 Run `build_index.py` again after changing documents in `knowledge_base/`.
+
+### LangChain Version
+
+Install the LangChain integrations and build its separate index:
+
+```bash
+.venv/bin/python -m pip install -r requirements-langchain.txt
+.venv/bin/python langchain_build_index.py
+```
+
+Run the LangChain agent:
+
+```bash
+.venv/bin/python langchain_rag_agent.py
+```
+
+See `reports/` for line-by-line comparison and installation details.
 
 > `react_agent.py` and `knowledge_base/` contain synthetic educational data and must not be used for scientific or clinical decisions.
