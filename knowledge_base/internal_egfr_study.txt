@@ -1,0 +1,7 @@
+Internal study: EGFR-high lung adenocarcinoma models
+
+Drug A produced a stronger response in EGFR-high samples than in EGFR-low
+samples. The experiment included 12 samples and has not been independently
+replicated. No causal conclusion can be made from this experiment alone.
+
+This synthetic study is for software demonstration only.

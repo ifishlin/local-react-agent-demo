@@ -1,0 +1,7 @@
+Internal study: TP53 variants in lung adenocarcinoma models
+
+The detected TP53 missense variant was observed in the internal cohort, but the
+study did not establish whether it changes protein function. No drug-response
+experiment was performed for this variant.
+
+This synthetic study is for software demonstration only.

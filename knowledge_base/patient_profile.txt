@@ -1,0 +1,9 @@
+Patient ID: P001
+Diagnosis: lung adenocarcinoma
+
+Molecular findings:
+- EGFR expression is high relative to the laboratory reference cohort.
+- A TP53 missense variant was detected.
+- BRCA1 expression is within the normal reference range.
+
+This synthetic patient record is for software demonstration only.
